@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>반려동물 치료비 부담 시뮬레이터</title>
+<style>
+:root{--blue:#3182F6;--blue-d:#1B64DA;--blue-l:#E8F3FF;--tx:#191F28;--sub:#4E5968;--mut:#8B95A1;--line:#E5E8EB;--gray:#F2F4F6;--bg:#FFFFFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5;letter-spacing:-0.01em}
+#app{max-width:480px;min-height:100vh;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.top{height:56px;display:flex;align-items:center;padding:0 12px;gap:8px}
+.back{width:40px;height:40px;border:0;background:none;border-radius:10px;font-size:22px;color:var(--tx);cursor:pointer}
+.back:hover{background:var(--gray)}
+.back[hidden]{visibility:hidden;display:block}
+.prog{flex:1;height:4px;background:var(--gray);border-radius:4px;overflow:hidden;margin-right:12px}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .35s ease}
+.body{flex:1;padding:12px 24px 24px;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.eyebrow{color:var(--blue);font-weight:700;font-size:15px;margin:8px 0 6px}
+h1{font-size:26px;line-height:1.38;font-weight:700;margin:0 0 10px;letter-spacing:-0.02em}
+h2{font-size:18px;font-weight:700;margin:28px 0 12px}
+.desc{color:var(--sub);font-size:16px;margin:0 0 24px}
+.small{color:var(--mut);font-size:13px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{width:100%;text-align:left;padding:18px 20px;border:1.5px solid var(--line);background:#fff;border-radius:16px;font-size:17px;font-weight:600;color:var(--tx);cursor:pointer;font-family:inherit;display:flex;justify-content:space-between;align-items:center;transition:all .15s}
+.opt span{color:var(--mut);font-weight:500;font-size:14px}
+.opt:hover{background:var(--gray)}
+.opt.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.opt.on span{color:var(--blue)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale .opt{justify-content:center;padding:20px 0;font-size:20px}
+.scale-l{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:10px}
+.foot{position:sticky;bottom:0;padding:12px 24px calc(16px + env(safe-area-inset-bottom,0));background:linear-gradient(rgba(255,255,255,0),#fff 28%)}
+.cta{width:100%;height:56px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
+.cta:hover{background:var(--blue-d)}
+.cta.sec{background:var(--gray);color:var(--sub);margin-top:8px}
+.cta.sec:hover{background:var(--line)}
+.hero{background:var(--blue-l);border-radius:20px;padding:22px 20px;margin-bottom:12px}
+.hero .lab{color:var(--blue-d);font-size:14px;font-weight:600}
+.hero .big{font-size:34px;font-weight:800;color:var(--blue-d);letter-spacing:-0.03em;margin:4px 0}
+.hero .s{color:var(--sub);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--gray);border-radius:16px;padding:16px}
+.tile .lab{color:var(--sub);font-size:13px;font-weight:600}
+.tile .v{font-size:22px;font-weight:800;margin:4px 0 2px;letter-spacing:-0.02em}
+.tile .s{color:var(--mut);font-size:12px;line-height:1.45}
+.tile.w{grid-column:1/-1}
+.box{background:var(--gray);border-radius:16px;padding:18px 18px;margin-top:12px;font-size:15px;color:var(--sub)}
+.box b{color:var(--tx)}
+.box.blue{background:var(--blue-l);color:var(--blue-d)}
+.src{margin-top:18px;font-size:12px;color:var(--mut);line-height:1.6}
+.src a{color:var(--mut)}
+.res{display:flex;flex-direction:column;gap:10px}
+.rc{border-radius:18px;padding:18px 20px;background:var(--gray)}
+.rc.main{background:var(--blue-l)}
+.rc .h{display:flex;justify-content:space-between;align-items:baseline}
+.rc .h b{font-size:15px}
+.rc .h span{font-size:13px;color:var(--mut);font-weight:600}
+.rc.main .h span{color:var(--blue)}
+.rc .pct{font-size:32px;font-weight:800;letter-spacing:-0.03em;margin:4px 0 8px}
+.rc.main .pct{color:var(--blue-d)}
+.bar{height:8px;background:#fff;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mut);border-radius:8px;transition:width .5s ease}
+.rc.main .bar i{background:var(--blue)}
+.rc .ci{font-size:12px;color:var(--mut);margin-top:8px}
+.rc .dn{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--blue);background:#fff;border-radius:8px;padding:3px 8px}
+.fac{display:flex;flex-direction:column;gap:8px}
+.fr{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.fr .ic{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.fr .ic.up{background:#FFEEEE;color:#F04452}
+.fr .ic.dn{background:var(--blue-l);color:var(--blue)}
+.fr .ic.eq{background:var(--gray);color:var(--mut)}
+.fr b{display:block;font-size:15px}
+.fr p{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.note{margin:0;padding-left:18px;color:var(--sub);font-size:13px}
+.note li{margin-bottom:6px}
+.intro-ic{width:72px;height:72px;border-radius:22px;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:36px;margin:24px 0 20px}
+.chk{list-style:none;padding:0;margin:20px 0 0}
+.chk li{display:flex;gap:10px;align-items:center;padding:10px 0;color:var(--sub);font-size:15px}
+.chk li:before{content:"✓";color:var(--blue);font-weight:800}
+.def{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:20px}
+.def .t{font-size:14px;font-weight:700;color:var(--blue-d);margin-bottom:6px}
+.def p{margin:0;font-size:14px;color:var(--sub)}
+.def ol{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--sub)}
+.def ol li{margin-bottom:2px}
+.tile .x{color:var(--sub);font-size:12px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);line-height:1.45}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--gray);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--sub)}
+.steps li:before{counter-increment:s;content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps b{color:var(--tx)}
+a.cta{display:flex;align-items:center;justify-content:center;text-decoration:none}
+</style></head><body>
+<div id="app">
+ <div class="top"><button class="back" id="back" aria-label="이전">‹</button><div class="prog"><i id="prog"></i></div></div>
+ <div class="body" id="body"></div>
+ <div class="foot" id="foot"></div>
+</div>
+<script>
+/* ===== 모형: Study 1·2 종합 GEE 로지스틱 주효과 모형 (n = 95명 × 3조건) =====
+   x = [절편, 본인부담250, 본인부담150, 동원능력100~300, 동원능력300+, 과거 치료지연, 분리불안(1~5)] */
+var B=[3.06012, -0.61645, -1.96407, -1.26488, -2.09188, 2.67841, -0.68061];
+var COV=[[0.72064, -0.06624, -0.13975, -0.15499, -0.23942, 0.20132, -0.15424], [-0.06624, 0.06777, 0.05885, 0.02168, 0.01223, -0.0348, 0.00819], [-0.13975, 0.05885, 0.17937, 0.01993, 0.03847, -0.12385, 0.02299], [-0.15499, 0.02168, 0.01993, 0.24509, 0.13665, -0.02036, 0.0026], [-0.23942, 0.01223, 0.03847, 0.13665, 0.30478, 0.02731, 0.02158], [0.20132, -0.0348, -0.12385, -0.02036, 0.02731, 0.47469, -0.07273], [-0.15424, 0.00819, 0.02299, 0.0026, 0.02158, -0.07273, 0.04444]];
+
+/* ===== 펫보험 시장 평균 정보 (출처는 화면 하단에 표시) ===== */
+var MKT={
+ premiumAvgMonth:"약 4.3만 원",   // 2025년 원수보험료 1,291억 원 ÷ 보유계약 25만 1,822건 ÷ 12개월 (추정)
+ premiumRange:"월 2만~5만 원대",  // 저가형 예시 월 약 2만 원 ~ 소형견 1세·70% 보장 예시 월 3.1만~5.1만 원
+ contracts:"27만 1,460건",        // 2026년 1분기 보유계약
+ rate:"약 3.2%",                  // 2025년 말 반려견·반려묘 가입률 추정
+ coverMax:"최대 70%",             // 2025년 5월 이후 신규 상품
+ deductible:"최소 3만 원",        // 자기부담금 하한, 자기부담률 30% 이상
+ dayLimit:"150만~500만 원",       // 수술·입원 1일 한도
+ yearLimit:"1,500만~4,000만 원"   // 연간 보장한도 (주요 6개사 상품)
+};
+
+/* 질문 1 선택지(6개 구간) → 모형의 동원능력 집단(1: 100만 원 미만, 2: 100만~300만 원, 3: 300만 원 이상) */
+var BAND=[[1,"100만 원 미만",1],[2,"100만~200만 원",2],[3,"200만~300만 원",2],[4,"300만~400만 원",3],[5,"400만~500만 원",3],[6,"500만 원 이상",3]];
+function bandLabel(b){for(var i=0;i<BAND.length;i++)if(BAND[i][0]===b)return BAND[i][1];return "";}
+function bandToFc(b){for(var i=0;i<BAND.length;i++)if(BAND[i][0]===b)return BAND[i][2];return null;}
+var PD=[[0,"없어요"],[1,"있어요"]];
+var st={band:null,fc:null,pd:null,sa:null};
+var step=0;   // 0 시작 · 1 동원능력 · 2 치료지연 · 3 불안 · 4 펫보험 평균 정보 · 5 결과 · 6 보험다모아 안내
+var LAST=6;
+var DAMOA_URL="https://www.e-insmarket.or.kr/petCareInsu/petCareIntro.knia";   // 보험다모아 반려동물보험 페이지
+
+/* '치료를 줄이거나 미룰 확률'이 무슨 뜻인지 풀어 쓴 설명 카드 (시작·결과 화면에서 같이 사용) */
+var RISK_DEF='<div class="def"><div class="t">\'치료를 줄이거나 미룰 확률\'이란?</div>'+
+ '<p>수의사가 권한 치료를 <b>그대로 받지 못하고</b> 아래 중 하나를 고를 확률이에요.</p>'+
+ '<ol><li>치료 범위를 줄이거나 더 싼 치료로 바꾸기</li><li>돈을 마련할 때까지 치료를 미루기</li><li>권한 치료를 받지 않기</li></ol></div>';
+
+function sig(x){return 1/(1+Math.exp(-x));}
+/* o: 일부 답만 바꿔서 계산할 때 쓰는 값 (예: {fc:1}) — "만약 ~였다면" 비교용 */
+function pred(c,o){
+ var s={fc:st.fc,pd:st.pd,sa:st.sa};o=o||{};
+ for(var k in o)s[k]=o[k];
+ var x=[1,c===250?1:0,c===150?1:0,s.fc===2?1:0,s.fc===3?1:0,s.pd,s.sa];
+ var eta=0,v=0,i,j;
+ for(i=0;i<7;i++)eta+=B[i]*x[i];
+ for(i=0;i<7;i++)for(j=0;j<7;j++)v+=x[i]*COV[i][j]*x[j];
+ var se=Math.sqrt(Math.max(v,0));
+ return {p:sig(eta),lo:sig(eta-1.96*se),hi:sig(eta+1.96*se)};
+}
+function pc(p){return Math.round(p*100);}
+function $(id){return document.getElementById(id);}
+
+function optList(arr,key,next){
+ return '<div class="opts">'+arr.map(function(a){
+  return '<button class="opt'+(st[key]===a[0]?' on':'')+'" data-k="'+key+'" data-v="'+a[0]+'">'+a[1]+(typeof a[2]==="string"?'<span>'+a[2]+'</span>':'')+'</button>';
+ }).join('')+'</div>';
+}
+
+function screens(){
+ switch(step){
+ case 0: return {body:
+  '<div class="intro-ic">🐾</div>'+
+  '<h1>갑자기 500만 원짜리<br>수술이 필요하다면?</h1>'+
+  '<p class="desc">질문 3개에 답하면, 고액 치료비 앞에서 수의사가 권한 치료를 줄이거나 미룰 확률이 얼마나 되는지, 펫보험이 치료비 일부를 대신 내주면 그 확률이 얼마나 줄어드는지 보여드려요.</p>'+
+  '<ul class="chk"><li>1분이면 끝나요</li><li>보호자 95명의 응답으로 만든 연구 모형이에요</li><li>입력한 내용은 저장되지 않아요</li></ul>'+
+  RISK_DEF,
+  foot:'<button class="cta" id="go">시작하기</button>'};
+ case 1: return {body:
+  '<div class="eyebrow">질문 1 / 3</div>'+
+  '<h1>갑자기 큰 치료비가 생기면<br>얼마까지 마련할 수 있나요?</h1>'+
+  '<p class="desc">본인 돈과 가족에게 바로 지원받을 수 있는 돈을 합쳐 주세요. 대출이나 자산 매각은 빼고요.</p>'+
+  optList(BAND,"band")};
+ case 2: return {body:
+  '<div class="eyebrow">질문 2 / 3</div>'+
+  '<h1>비용 때문에 필요한 치료를<br>미룬 적이 있나요?</h1>'+
+  '<p class="desc">지금 키우는 반려동물 기준으로 답해 주세요.</p>'+
+  optList(PD,"pd")};
+ case 3: return {body:
+  '<div class="eyebrow">질문 3 / 3</div>'+
+  '<h1>반려동물이 없는 일상을 떠올리면<br>얼마나 불안한가요?</h1>'+
+  '<p class="desc">"일상생활이 제대로 안 될 것 같다"에 얼마나 동의하는지 골라 주세요.</p>'+
+  '<div class="scale">'+[1,2,3,4,5].map(function(n){return '<button class="opt'+(st.sa===n?' on':'')+'" data-k="sa" data-v="'+n+'">'+n+'</button>';}).join('')+'</div>'+
+  '<div class="scale-l"><span>전혀 아니다</span><span>매우 그렇다</span></div>'};
+ case 4: return {body:
+  '<div class="eyebrow">결과를 보기 전에</div>'+
+  '<h1>요즘 펫보험,<br>평균은 이 정도예요</h1>'+
+  '<div class="hero"><div class="lab">계약 1건당 평균 보험료</div><div class="big">월 '+MKT.premiumAvgMonth.replace("약 ","약 ")+'</div><div class="s">상품·나이·품종에 따라 '+MKT.premiumRange+'</div></div>'+
+  '<div class="grid">'+
+   '<div class="tile"><div class="lab">가입 건수</div><div class="v">'+MKT.contracts+'</div><div class="s">2026년 1분기 보유계약<br>가입률 '+MKT.rate+'</div><div class="x">반려동물 100마리 중 약 3마리만 보험이 있어요.</div></div>'+
+   '<div class="tile"><div class="lab">보장비율</div><div class="v">'+MKT.coverMax+'</div><div class="s">2025년 5월 이후<br>신규 상품 기준</div><div class="x">치료비 중 보험사가 대신 내주는 비율이에요. 100만 원이면 최대 70만 원.</div></div>'+
+   '<div class="tile"><div class="lab">자기부담금</div><div class="v">'+MKT.deductible+'</div><div class="s">자기부담률 30% 이상</div><div class="x">보험이 있어도 보호자가 직접 내야 하는 몫이에요. 청구할 때마다 최소 3만 원은 빠져요.</div></div>'+
+   '<div class="tile"><div class="lab">수술·입원 1일 한도</div><div class="v" style="font-size:19px">'+MKT.dayLimit+'</div><div class="s">연간 '+MKT.yearLimit+'</div><div class="x">하루·1년 동안 보험이 내줄 수 있는 최대 금액이에요.</div></div>'+
+  '</div>'+
+  '<div class="box blue">이 시뮬레이터의 <b style="color:var(--blue-d)">70% 보장(본인부담 150만 원)</b>은 지금 신규 펫보험의 <b style="color:var(--blue-d)">최대 보장 수준</b>과 같아요.</div>'+
+  '<div class="box">다만 실제 보험금은 <b>1일 한도</b>와 <b>자기부담금</b> 때문에 이보다 적을 수 있어요. 예를 들어 수술 1일 한도가 200만 원이면 500만 원 수술에서 받을 수 있는 금액도 그만큼으로 제한돼요.</div>'+
+  '<div class="src">출처 · 평균 보험료는 2025년 원수보험료 1,291억 원을 보유계약 25만 1,822건으로 나눈 추정치예요(보험연구원, 2026.6). 가입 건수: 비즈워치 2026.6.18 · 가입률·한도: 데일리벳 2026.6.18(보험연구원 리포트) · 보장비율·자기부담금: 금융감독원 2025.5 개편 · 연간 한도: 다음뉴스 2026.3.27 · 보험료 범위: 한국경제 2025.7, glasswallet 추정 2026.9<br>'+
+  '<a href="https://dailyvet.co.kr/news/practice/companion-animal/287357" target="_blank" rel="noopener">보험연구원 리포트 기사</a> · <a href="https://news.bizwatch.co.kr/article/finance/2026/06/17/0029" target="_blank" rel="noopener">1분기 가입 건수</a> · <a href="https://www.banksalad.com/articles/%ED%8E%AB%EB%B3%B4%ED%97%98-%EB%B9%84%EA%B5%90-%EA%B0%80%EA%B2%A9-%ED%95%84%EC%9A%94%EC%84%B1" target="_blank" rel="noopener">2025년 5월 개편</a> · <a href="https://v.daum.net/v/16ddWNKpWv" target="_blank" rel="noopener">보험사별 한도</a></div>',
+  foot:'<button class="cta" id="go">내 결과 보기</button>'};
+ case 5: return result();
+ case 6: return damoa();
+ }
+}
+
+function result(){
+ var cs=[[500,"보험 없음","본인부담 500만 원"],[250,"50% 보장","본인부담 250만 원"],[150,"70% 보장","본인부담 150만 원"]];
+ var r0=pred(500),r150=pred(150);
+ var drop=pc(r0.p)-pc(r150.p);
+ var h='<div class="eyebrow">내 결과</div>'+
+  '<h1>보험 없이 500만 원이면<br>치료를 줄이거나 미룰 확률 <span style="color:var(--blue)">'+pc(r0.p)+'%</span></h1>'+
+  '<p class="desc">펫보험이 치료비의 70%(350만 원)를 내주면 내가 낼 돈은 150만 원이 되고, 이 확률은 <b style="color:var(--blue)">'+pc(r150.p)+'%</b>로 <b style="color:var(--blue)">'+drop+'%p</b> 낮아져요.</p>'+
+  RISK_DEF.replace('class="def"','class="def" style="margin:0 0 16px"')+
+  '<div class="res">';
+ cs.forEach(function(c){
+  var r=pred(c[0]);var d=pc(r0.p)-pc(r.p);
+  h+='<div class="rc'+(c[0]===150?' main':'')+'"><div class="h"><b>'+c[2]+'</b><span>'+c[1]+'</span></div>'+
+   '<div class="pct">'+pc(r.p)+'%</div>'+
+   '<div class="bar"><i style="width:'+(r.p*100).toFixed(1)+'%"></i></div>'+
+   '<div class="ci">예측 범위 '+pc(r.lo)+'~'+pc(r.hi)+'% (95% 신뢰구간)</div>'+
+   (c[0]!==500?'<div class="dn">↓ '+d+'%p</div>':'')+'</div>';
+ });
+ h+='</div>';
+
+ /* 내 답변이 확률에 준 영향: 답 하나만 바꿨을 때 '보험 없음(500만 원)' 확률이 어떻게 달라지는지 비교 */
+ var now=pc(r0.p);
+ function alt(o){return pc(pred(500,o).p);}
+ var f=[];
+ if(st.fc===1)f.push(["up","!","마련 가능 금액 "+bandLabel(st.band),"세 집단 중 확률이 가장 높은 집단이에요. 300만 원 이상 마련할 수 있었다면 "+alt({fc:3})+"%였을 거예요(지금 "+now+"%). 70% 보장을 받아도 확률이 상대적으로 많이 남아요."]);
+ if(st.fc===2)f.push(["dn","↓","마련 가능 금액 "+bandLabel(st.band)+" (100만~300만 원 집단)","100만 원 미만이었다면 "+alt({fc:1})+"%였을 텐데, 지금은 "+now+"%예요. 마련할 수 있는 돈이 많을수록 치료를 이어갈 가능성이 커요."]);
+ if(st.fc===3)f.push(["dn","↓","마련 가능 금액 "+bandLabel(st.band)+" (300만 원 이상 집단)","100만 원 미만이었다면 "+alt({fc:1})+"%였을 텐데, 지금은 "+now+"%예요. 마련할 수 있는 돈이 많을수록 치료를 이어갈 가능성이 커요."]);
+ if(st.pd===1)f.push(["up","↑","비용 때문에 치료를 미룬 경험 있음","이 경험이 없었다면 "+alt({pd:0})+"%였을 텐데, 지금은 "+now+"%예요. 세 질문 중 확률을 가장 크게 올리는 답이에요."]);
+ else f.push(["eq","–","비용 때문에 치료를 미룬 경험 없음","확률을 올리는 답이 아니에요. 경험이 있었다면 "+alt({pd:1})+"%였을 거예요."]);
+ var sa2=st.sa<5?st.sa+1:st.sa-1;
+ f.push([st.sa>=3?"dn":"eq",st.sa>=3?"↓":"–","반려동물이 없으면 불안한 정도 "+st.sa+"점",
+  "점수가 높을수록 확률이 낮아져요. "+sa2+"점이었다면 "+alt({sa:sa2})+"%예요(지금 "+now+"%). 반려동물과의 유대가 클수록 비용이 들어도 치료를 이어가는 경향이 있어요."]);
+
+ h+='<h2>내 답변이 확률에 준 영향</h2><p class="small" style="margin:-4px 0 12px">보험이 없는 경우(500만 원)를 기준으로, 답 하나만 바꿨을 때 확률이 어떻게 달라지는지 보여드려요.</p><div class="fac">'+f.map(function(x){
+  return '<div class="fr"><div class="ic '+x[0]+'">'+x[1]+'</div><div><b>'+x[2]+'</b><p>'+x[3]+'</p></div></div>';}).join('')+'</div>';
+
+ h+='<h2>해석할 때 꼭 알아두세요</h2><ul class="note">'+
+  '<li>연구용 참고 도구이며 개인에 대한 진단이나 예측이 아니에요.</li>'+
+  '<li>보호자 95명(20대·대학생 위주, 비확률표본)의 가상 시나리오 응답을 GEE 로지스틱 회귀로 분석한 결과예요. 외부 검증은 거치지 않았어요.</li>'+
+  '<li>총 치료비 500만 원 기준으로 본인부담 250만 원은 50%, 150만 원은 70% 보장이에요. 보장 제외 항목과 한도는 없다고 가정했어요.</li>'+
+  '<li>표본이 작아 신뢰구간이 넓어요. 숫자보다 비교의 방향과 크기감을 참고해 주세요.</li>'+
+  '<li>설문은 500 → 150 → 250만 원 순서로 제시되어 순서효과를 배제할 수 없어요.</li></ul>';
+ return {body:h,foot:'<button class="cta" id="go">펫보험 직접 비교해 보기</button><button class="cta sec" id="restart">처음부터 다시 하기</button>'};
+}
+
+/* 마지막 페이지: 보험다모아 안내 */
+function damoa(){
+ return {body:
+  '<div class="eyebrow">다음 단계</div>'+
+  '<h1>펫보험이 궁금하다면<br>보험다모아에서 비교해 보세요</h1>'+
+  '<p class="desc">여러 보험사의 펫보험 보험료와 보장 내용을 한곳에서 비교할 수 있는 공식 사이트예요.</p>'+
+  '<div class="def" style="margin-top:0"><div class="t">보험다모아가 뭐예요?</div>'+
+   '<p>손해보험협회와 생명보험협회가 2015년부터 함께 운영하는 <b>온라인 보험 비교 사이트</b>예요. 보험사 홈페이지를 하나씩 찾아다니지 않아도 회사별 보험료와 보장 내용을 나란히 볼 수 있어요. 2026년 1월부터 <b>강아지·고양이 펫보험</b> 보험료 비교도 생겼어요.</p></div>'+
+  '<h2>이렇게 써 보세요</h2>'+
+  '<ol class="steps">'+
+   '<li><div><b>반려동물보험 메뉴에서 강아지 또는 고양이 선택</b><br>나이 등 기본 정보를 넣으면 회사별 보험료가 나와요.</div></li>'+
+   '<li><div><b>보장비율과 자기부담금을 같은 조건으로 맞추기</b><br>보험료만 보지 말고 70%·50% 보장처럼 조건을 맞춰서 비교해요.</div></li>'+
+   '<li><div><b>마음에 드는 상품은 보험사 사이트에서 약관 확인</b><br>가입은 보험사 사이트로 넘어가서 해요.</div></li>'+
+  '</ol>'+
+  '<h2>비교할 때 꼭 볼 것</h2>'+
+  '<div class="fac">'+
+   '<div class="fr"><div class="ic dn">1</div><div><b>수술·입원 1일 한도</b><p>500만 원 수술이어도 하루 한도가 200만 원이면 그 이상은 못 받아요.</p></div></div>'+
+   '<div class="fr"><div class="ic dn">2</div><div><b>보장하지 않는 질환</b><p>슬개골, 피부병, 치과 치료 등은 상품마다 보장 여부가 달라요.</p></div></div>'+
+   '<div class="fr"><div class="ic dn">3</div><div><b>가입 나이와 이미 앓은 병</b><p>나이가 많거나 이미 치료받은 병이 있으면 가입이 어렵거나 보장에서 빠질 수 있어요.</p></div></div>'+
+  '</div>'+
+  '<div class="box">보험다모아에는 온라인 전용 상품 위주로 올라와 있어서, 모든 펫보험이 다 있지는 않아요. 이 시뮬레이터는 특정 상품을 추천하지 않아요.</div>'+
+  '<div class="src">출처 · 보험다모아 운영 개요·반려동물보험 안내·공지사항(반려동물보험 보험료 비교 서비스 오픈, 2026.1.19), 자주하는 질문</div>',
+  foot:'<a class="cta" href="'+DAMOA_URL+'" target="_blank" rel="noopener">보험다모아 바로가기 ↗</a><button class="cta sec" id="restart">처음부터 다시 하기</button>'};
+}
+
+function render(){
+ var s=screens();
+ var b=$("body");b.innerHTML=s.body;b.style.animation="none";void b.offsetWidth;b.style.animation="";
+ $("foot").innerHTML=s.foot||"";
+ $("foot").style.display=s.foot?"":"none";
+ $("back").hidden=(step===0);
+ $("prog").style.width=(step/LAST*100)+"%";
+ window.scrollTo(0,0);
+ Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(bt){
+  bt.onclick=function(){
+   st[bt.getAttribute("data-k")]=Number(bt.getAttribute("data-v"));
+   if(bt.getAttribute("data-k")==="band")st.fc=bandToFc(st.band);   // 6개 구간 → 3개 집단
+   Array.prototype.forEach.call(bt.parentNode.children,function(x){x.classList.remove("on");});
+   bt.classList.add("on");
+   setTimeout(function(){step++;render();},220);   // 고르면 바로 다음 페이지
+  };
+ });
+ if($("go"))$("go").onclick=function(){step++;render();};
+ if($("restart"))$("restart").onclick=function(){st={band:null,fc:null,pd:null,sa:null};step=0;render();};
+}
+$("back").onclick=function(){if(step>0){step--;render();}};
+render();
+</script></body></html>
